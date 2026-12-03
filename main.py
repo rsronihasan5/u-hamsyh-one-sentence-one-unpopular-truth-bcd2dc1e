@@ -16,11 +16,20 @@ TERMINATORS = ".!?"
 
 
 def validate(text):
-    """Gate: UTF-8 text, 1-200 chars, not only whitespace, exactly one sentence."""
+    """Gate: UTF-8 text, 1-200 chars, not only whitespace, exactly one sentence.
+
+    Single-line entry: no embedded newline / carriage-return, and no
+    leading or trailing whitespace. An embedded newline would silently
+    split the "one sentence" across lines, so it is rejected here.
+    """
     if not isinstance(text, str):
         raise ValueError("entry must be text")
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line (no newline characters)")
     if not 1 <= len(text) <= 200:
         raise ValueError("entry must be 1-200 characters, got %d" % len(text))
     # Exactly one sentence: exactly one sentence-terminating mark, at the end.
